@@ -1,0 +1,5 @@
+-r requirements-ml.txt
+fastapi==0.115.12
+pydantic==2.11.7
+uvicorn==0.34.3
+boto3==1.38.46
