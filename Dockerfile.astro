@@ -1,4 +1,2 @@
 FROM astrocrpublic.azurecr.io/runtime:3.4-1
-COPY requirements-ml.txt /tmp/propval-requirements.txt
-RUN pip install --no-cache-dir -r /tmp/propval-requirements.txt
 ENV PROPVAL_ROOT=/usr/local/airflow PYTHONPATH=/usr/local/airflow OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
