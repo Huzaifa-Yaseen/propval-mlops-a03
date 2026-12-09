@@ -2,6 +2,8 @@ x-propval-mounts: &propval-mounts
   - ./data:/usr/local/airflow/data
   - ./artifacts:/usr/local/airflow/artifacts
 services:
+  postgres:
+    image: postgres:16@sha256:f9a7b9ebf6f56201f949db745e47bc423c0f0f8294bafe991cc10bf74b029657
   scheduler:
     volumes: *propval-mounts
   dag-processor:
