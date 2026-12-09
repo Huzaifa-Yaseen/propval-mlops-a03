@@ -1,0 +1,10 @@
+FROM python:3.12.11-slim-bookworm
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
+WORKDIR /srv/propval
+COPY requirements-api.txt requirements-ml.txt ./
+RUN pip install --no-cache-dir -r requirements-api.txt
+COPY app app
+COPY include/ml include/ml
+COPY aws/sagemaker_train.py aws/sagemaker_train.py
+EXPOSE 8080
+ENTRYPOINT ["python", "-m", "aws.sagemaker_train"]
