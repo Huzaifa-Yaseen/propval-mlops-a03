@@ -1,0 +1,12 @@
+x-propval-mounts: &propval-mounts
+  - ./data:/usr/local/airflow/data
+  - ./artifacts:/usr/local/airflow/artifacts
+services:
+  scheduler:
+    volumes: *propval-mounts
+  dag-processor:
+    volumes: *propval-mounts
+  api-server:
+    volumes: *propval-mounts
+  triggerer:
+    volumes: *propval-mounts
