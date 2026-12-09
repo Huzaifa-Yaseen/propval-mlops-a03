@@ -12,3 +12,6 @@ data/*
 !data/.gitkeep
 artifacts/*
 !artifacts/.gitkeep
+
+propval-lambda.zip
+valid.json
