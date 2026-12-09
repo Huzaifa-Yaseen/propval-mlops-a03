@@ -15,6 +15,8 @@ from uuid import uuid4
 import boto3
 from botocore.config import Config
 from fastapi import BackgroundTasks, FastAPI, HTTPException
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 import pandas as pd
 
 from app.schemas import Batch, Property
@@ -136,6 +138,12 @@ async def lifespan(application):
 app = FastAPI(title="PropVal Analytics", version="1.0.0", lifespan=lifespan)
 
 
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request, error):
+    detail = [{key: item[key] for key in ("loc", "msg", "type")} for item in error.errors()]
+    return JSONResponse(status_code=422, content={"detail": detail})
+
+
 @app.get("/health")
 def health():
     metadata = app.state.serving.champion[1]
@@ -166,7 +174,7 @@ def reload_model():
         return {"previous_model_version": previous, "model_version": champion[1]["model_version"]}
 
 
-def serve(rows, background_tasks):
+def serve(rows, background_tasks, *, batch=False):
     started = perf_counter()
     state = app.state.serving
     model, metadata = state.champion
@@ -174,7 +182,7 @@ def serve(rows, background_tasks):
     version = metadata["model_version"]
     latency = round((perf_counter() - started) * 1000, 2)
     background_tasks.add_task(state.audit, version, latency, len(values),
-                              values[0] if len(values) == 1 else None)
+                              None if batch else values[0])
     return values, dict(model_version=version, latency_ms=latency,
                         inference_source=state.settings.mode)
 
@@ -187,7 +195,7 @@ def predict(record: Property, background_tasks: BackgroundTasks):
 
 @app.post("/predict/batch")
 def predict_batch(batch: Batch, background_tasks: BackgroundTasks):
-    values, metadata = serve(batch.records, background_tasks)
+    values, metadata = serve(batch.records, background_tasks, batch=True)
     summary = dict(count=len(values), mean=round(sum(values) / len(values), 4),
                    min=min(values), max=max(values))
     return {"predictions": values, "summary": summary, **metadata}
