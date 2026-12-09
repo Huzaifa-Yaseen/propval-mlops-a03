@@ -139,7 +139,7 @@ python client/test_client.py --base-url "http://$EC2_IP:8000" --expect-source sa
 
 ### Task 8 · Function URL and cleanup
 
-Create a Lambda function in the same region with Python 3.12, handler `lambda_function.lambda_handler`, 90-second timeout, a basic CloudWatch execution role and environment variable `EC2_API_URL=http://<EC2_IP>:8000`. Zip `lambda_function.py` at the package root and upload it. Choose a Function URL with auth type NONE for the test. Set its resource policy from the console so it permits public URL invocation and allows `lambda:InvokeFunction` only via the Function URL. For this short public test, the EC2 8000 rule must also permit traffic from Lambda; a default Lambda has no fixed outbound IP. Revoke the temporary inbound access and public function URL during teardown.
+Create a Lambda function in the same region with Python 3.12, handler `lambda_function.lambda_handler`, 90-second timeout, a basic CloudWatch execution role and environment variable `EC2_API_URL=http://<EC2_IP>:8000`. Zip `lambda_function.py` at the package root and upload it. Choose a Function URL with auth type NONE for the test. Set its resource policy from the console so it permits public URL invocation and allows `lambda:InvokeFunction` only via the Function URL. The default Lambda environment has no fixed outbound IP. During the short proxy test, allow Lambda traffic on the EC2 port 8000 rule. Revoke the temporary inbound access and public function URL during teardown.
 
 ```bash
 (cd aws && zip ../propval-lambda.zip lambda_function.py)
