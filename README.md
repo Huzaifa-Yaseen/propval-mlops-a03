@@ -13,17 +13,14 @@ $py = ".\.venv\Scripts\python.exe"
 $env:OMP_NUM_THREADS = "2"
 $env:OPENBLAS_NUM_THREADS = "2"
 & $py -m include.ml.bootstrap
-New-Item -ItemType Directory -Force .astro/local-build | Out-Null
-Copy-Item requirements-ml.txt .astro/local-build/requirements.txt
-Copy-Item packages.txt .astro/local-build/packages.txt
-docker build -f Dockerfile.astro -t propval-airflow:3.4-1 .astro/local-build
+docker build -f Dockerfile.astro -t propval-airflow:3.4-1 .
 astro dev start --image-name propval-airflow:3.4-1 --no-browser --wait 4m
 astro dev run dags list-import-errors
 ```
 
-On Linux, create the environment with `python3.12 -m venv .venv`, activate it with `source .venv/bin/activate`, and replace `& $py` with `python`. Use `mkdir -p .astro/local-build`, `cp requirements-ml.txt .astro/local-build/requirements.txt`, and `cp packages.txt .astro/local-build/packages.txt` to assemble the Airflow build context. Bootstrap creates 12,384 baseline, 4,128 new-training, 2,064 evaluation, and 2,064 scoring records with seed 42. It refuses to overwrite a champion. To run a fresh benchmark, stop the services and move the generated `artifacts/champion` directory before bootstrapping again.
+On Linux, create the environment with `python3.12 -m venv .venv`, activate it with `source .venv/bin/activate`, and replace `& $py` with `python`. Bootstrap creates 12,384 baseline, 4,128 new-training, 2,064 evaluation, and 2,064 scoring records with seed 42. It refuses to overwrite a champion. To run a fresh benchmark, stop the services and move the generated `artifacts/champion` directory before bootstrapping again.
 
-The repository contains the Astro project files to use after clone. The separate build context installs the ML dependencies in Airflow. Astro mounts the source and shared data directories at runtime. Open Airflow at http://localhost:8080 and use `admin` / `admin` if prompted. Unpause a DAG to allow its runs to execute. You can queue a manual run while the DAG is paused, then unpause it in the UI.
+The repository contains the Astro project files to use after clone. The Airflow image runs model tasks with the same Python 3.12 and scikit-learn versions as the serving image. Astro mounts the source and shared data directories at runtime. Open Airflow at http://localhost:8080 and use `admin` / `admin` if prompted. Unpause a DAG to allow its runs to execute. You can queue a manual run while the DAG is paused, then unpause it in the UI.
 
 ```powershell
 astro dev run dags trigger retrain_and_promote_pipeline --run-id manual__promotion

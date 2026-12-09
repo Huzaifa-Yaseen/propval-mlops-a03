@@ -1,8 +1,6 @@
 """Filesystem operations shared by the TaskFlow DAGs and local verification."""
 
-import hashlib
 import json
-import os
 import shutil
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -11,24 +9,14 @@ from pathlib import Path
 import pandas as pd
 
 from include.ml.evaluate import evaluate_model
+from include.ml.paths import ARTIFACTS, DATA, METADATA, MODEL
 from include.ml.preprocess import FEATURE_COLUMNS, validate_dataframe
 from include.ml.registry import atomic_write, champion_lock, publish_champion, read_champion, write_json
 from include.ml.train import train_model
 
-ROOT = Path(os.getenv("PROPVAL_ROOT", Path(__file__).resolve().parents[2]))
-DATA = ROOT / "data"
-ARTIFACTS = ROOT / "artifacts"
-MODEL = ARTIFACTS / "champion/model.joblib"
-METADATA = ARTIFACTS / "champion/metrics.json"
-
 
 def utc_now():
     return datetime.now(timezone.utc).isoformat()
-
-
-def run_directory(workflow, run_id):
-    digest = hashlib.sha256(run_id.encode()).hexdigest()[:16]
-    return ARTIFACTS / "runs" / workflow / digest
 
 
 def prepare_training(output):

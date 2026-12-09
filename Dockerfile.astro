@@ -1,2 +1,10 @@
-FROM astrocrpublic.azurecr.io/runtime:3.4-1-python-3.13
-ENV PROPVAL_ROOT=/usr/local/airflow PYTHONPATH=/usr/local/airflow OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
+FROM python:3.12.11-slim-bookworm AS model-runtime
+WORKDIR /srv/propval
+COPY requirements-api.txt requirements-ml.txt ./
+RUN pip install --no-cache-dir -r requirements-api.txt
+
+FROM astrocrpublic.azurecr.io/runtime:3.4-1-base
+COPY --from=model-runtime /usr/local /opt/propval-python
+ENV PROPVAL_ROOT=/usr/local/airflow PYTHONPATH=/usr/local/airflow \
+    PROPVAL_ML_PYTHON=/opt/propval-python/bin/python3.12 \
+    OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2

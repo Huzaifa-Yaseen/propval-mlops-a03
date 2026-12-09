@@ -8,7 +8,8 @@ try:
 except ImportError:
     from airflow.task.trigger_rule import TriggerRule
 
-from include.ml import workflows as ml
+from include.ml.airflow_step import run_step
+from include.ml.paths import run_directory
 
 
 @dag(
@@ -21,32 +22,32 @@ def retrain_and_promote_pipeline():
     @task
     def ingest_and_validate():
         run_id = get_current_context()["run_id"]
-        return ml.prepare_training(ml.run_directory("training", run_id) / "training.csv")
+        return run_step("prepare_training", str(run_directory("training", run_id) / "training.csv"))
 
     @task
     def train_random_forest(data_path):
-        return ml.train_candidate(data_path, "random_forest")
+        return run_step("train_candidate", data_path, "random_forest")
 
     @task
     def train_hist_gb(data_path):
-        return ml.train_candidate(data_path, "hist_gb")
+        return run_step("train_candidate", data_path, "hist_gb")
 
     @task
     def evaluate(model_path, family):
-        return ml.evaluate_candidate(model_path, family)
+        return run_step("evaluate_candidate", model_path, family)
 
     @task.branch
     def select_champion(forest, hist):
-        _, _, qualifies = ml.comparison((forest, hist))
+        _, _, qualifies = run_step("comparison", (forest, hist))
         return "promote_challenger" if qualifies else "keep_current_champion"
 
     @task
     def promote_challenger(forest, hist):
-        return ml.promote((forest, hist))
+        return run_step("promote", (forest, hist))
 
     @task
     def keep_current_champion(forest, hist):
-        _, current, _ = ml.comparison((forest, hist))
+        _, current, _ = run_step("comparison", (forest, hist))
         print("Promotion skipped: the challenger must reach R² >= 0.78 and delta >= 0.005.")
         return current["model_version"]
 
