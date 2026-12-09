@@ -20,7 +20,7 @@ astro dev run dags list-import-errors
 
 On Linux, create the environment with `python3.12 -m venv .venv`, activate it with `source .venv/bin/activate`, and replace `& $py` with `python`. Bootstrap creates 12,384 baseline, 4,128 new-training, 2,064 evaluation, and 2,064 scoring records with seed 42. It refuses to overwrite a champion. To run a fresh benchmark, stop the services and move the generated `artifacts/champion` directory before bootstrapping again.
 
-The repository contains the Astro project files to use after clone. Open Airflow at http://localhost:8080 and use `admin` / `admin` if prompted. Both DAGs can be triggered manually while paused. Unpause them for scheduled runs.
+The repository contains the Astro project files to use after clone. Open Airflow at http://localhost:8080 and use `admin` / `admin` if prompted. Unpause a DAG to allow its runs to execute. You can queue a manual run while the DAG is paused, then unpause it in the UI.
 
 ```powershell
 astro dev run dags trigger retrain_and_promote_pipeline --run-id manual__promotion
@@ -30,7 +30,7 @@ astro dev run dags trigger batch_scoring_pipeline --run-id manual__score
 
 The daily DAG fits the two contenders on the same combined training data and scores both on one fixed holdout. Promotion requires R² ≥ 0.78 and a minimum improvement of 0.005 over the active champion. On promotion, the old artifact pair is archived under `artifacts/archive`. The six-hour batch DAG uses the champion present at inference and records its version in both outputs. Inspect the Graph, Grid, task logs, and the evaluation tasks' XCom tabs.
 
-For retry evidence, pause the batch schedule, move the unlabeled CSV, trigger a run, and wait for the third failure. Restore the file before triggering recovery.
+For retry evidence, move the unlabeled CSV and trigger a manual run with the DAG unpaused. Do this outside a scheduled run and wait for the third failure. Restore the file before triggering recovery.
 
 ```powershell
 Rename-Item data/incoming_scoring.csv incoming_scoring.hold
